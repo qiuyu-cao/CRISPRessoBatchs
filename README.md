@@ -9,7 +9,8 @@ CRISPResso2 的批量封装：一次处理整块 96 孔板或一批克隆扩增�
 - 只输出表格（xlsx/tsv），**不生成任何图片**：CRISPResso2 的绘图已用 `--suppress_plots --suppress_batch_summary_plots` 关闭，项目自身也不依赖 matplotlib。
 - 每次运行在输出目录留下 `summary.tsv` 与 `crispressobatchs_run.json`（版本、git commit、命令行、每个靶点耗时与状态）。
 
-英文使用者请看 [AGENT.md](AGENT.md) 的 "TL;DR" 一节。
+本文档同时面向人和 AI agent：安装、命令、输入格式只在这里维护，不另设副本；
+文末「故障排查」「macOS / WSL 差异」「给 AI agent 的验收块」是执行时的硬约束。
 
 ## 子命令
 
@@ -161,10 +162,79 @@ results/
 
 模块划分与设计取舍见 [docs/design.md](docs/design.md)，版本历史见 [CHANGELOG.md](CHANGELOG.md)。
 
-## 让 Agent 帮你装
+## 故障排查
 
-`AGENT.md` 是写给 AI agent 的执行手册：环境探测、conda 创建、安装、自检、跑 demo、
-跑真实数据、验收清单、故障对照表，macOS 与 WSL 分开写。把仓库链接丢给 agent 即可。
+| 报错 / 现象 | 原因 | 处理 |
+|-------------|------|------|
+| `CRISPRessoBatch: command not found` | conda 环境未激活 | `conda activate crispresso2_env`；非交互 shell 先 `source "$(conda info --base)/etc/profile.d/conda.sh"` |
+| `PackagesNotFoundError: crispresso2` | 没走 bioconda 频道 | `conda install -c conda-forge -c bioconda crispresso2=2.3.3` |
+| `Matplotlib ... cache` / `~/.matplotlib is not a writable directory` | 家目录只读 | `export MPLCONFIGDIR=$HOME/.cache/matplotlib`；仅警告，不阻断 |
+| `Operation not permitted` / 符号链接创建失败 | WSL `/mnt`、SMB 或 FAT 盘 | 加 `--copy-fastq`（batch）或不用 `--symlink-fastq`（pools） |
+| `Missing required columns in amplicon table` | 表头写错或多空格 | 表头必须是 `name`、`amplicon_seq`（`sgRNA` 可选） |
+| `No usable target rows found` | 首行不是表头，或 name 列被合并单元格破坏 | 检查表结构后另存 csv 重试 |
+| `guide(s) not found in amplicon_seq` | guide 不在扩增子内（正反链都没有） | 核对序列/版本；硬跑只会得到 0% 编辑的假结果 |
+| `no FASTQ matched under <dir>` | 目录层级或命名不符 | batch 要 `<fq-dir>/<靶点名>/*R1.fq.gz`；pools 要 `<目录名>-R<行>-F<列>.R1.fq.gz` |
+| `FASTQ directory not found` | 路径写错或盘未挂载 | `ls` 确认；WSL 先 `mount -t drvfs E: /mnt/e` |
+| pools 里大量 `No` | FASTQ 命名与板号/孔号不匹配 | 对照 `fq_is_exists.txt` 逐孔检查 |
+| `Alleles_frequency_table.zip not found` | 该样本 CRISPResso 未跑成功 | 看 `<靶点>/CRISPRessoBatch.stdout.log` |
+| 输出里出现 `*.png` | 装的是 2.0.x，或有人加回了绘图 | 确认 `crispressobatchs --version` 是 2.1.0 |
+| `error: package directory 'src/crispresso_batchs' does not exist` | 不在仓库根目录执行 `pip install -e .` | `cd` 到含 `pyproject.toml` 的目录 |
+| 跑到一半退出、重跑很慢 | 误加了 `--force` | 默认会跳过 `percent_complete == 100` 的靶点 |
+
+## macOS / WSL 差异
+
+| 项目 | macOS | WSL2 |
+|------|-------|------|
+| FASTQ stage | 默认符号链接（省磁盘） | 默认复制（`/mnt` 常拒绝符号链接） |
+| 路径写法 | `/Users/...` | `/mnt/e/...`，Windows 的 `E:` 盘要换算 |
+| conda 激活 | zsh 需 `conda init zsh` | 非交互 shell 用 `source "$(conda info --base)/etc/profile.d/conda.sh"` |
+| 换行符 | LF | `batch_arrays.txt` 必须 LF，用 `dos2unix` 而不是记事本另存 |
+| 内存 | — | `~/.wslconfig` 里 `[wsl2] memory=32GB`，改完 `wsl --shutdown` |
+| 长任务 | `caffeinate -i <命令>` 防休眠 | 无需额外处理 |
+| 图缓存 | `MPLCONFIGDIR` 可留默认 | 建议设到 Linux 侧 `$HOME/.cache/matplotlib`，别写 `/mnt` |
+
+Windows 原生（`MINGW*` / `MSYS*` / `CYGWIN*`）不支持，请在 WSL 里装。
+
+## 给 AI agent 的验收块
+
+agent 读完本文档即可执行；下面是可机器判定的完成标准，缺一条都不算成功。
+
+```bash
+# 1) 环境：必需项必须全绿（[WARN] 可接受）
+crispressobatchs doctor --out-dir /tmp/crispresso_check
+
+# 2) demo：batch 与 pools 都要 2/2 成功
+python examples/make_demo_data.py
+crispressobatchs batch --mode paired --fq-dir examples/demo/rawdata \
+    --batch-amp examples/demo/batch_amp_demo.tsv --out-dir examples/demo/out --threads 4
+crispressobatchs pools --batch-arrays examples/demo/pools/batch_arrays_demo.txt \
+    --batch-amp examples/demo/batch_amp_demo.tsv --out-dir examples/demo/pools_out --threads 4
+
+# 3) 产物断言：版本、状态、无图片、编辑率（demo 预期约 50%）
+python - <<'PY'
+import json, pathlib, pandas as pd
+out = pathlib.Path("examples/demo/out")
+m = json.loads((out / "crispressobatchs_run.json").read_text())
+assert m["version"] == "2.1.0" and all(t["status"] == "succeeded" for t in m["targets"])
+assert not list(out.rglob("*.png")), "不应产生任何图片"
+x = out / "DEMO_T1" / "CRISPRessoBatch_on_batch" / \
+    "CRISPRessoBatch_quantification_of_editing_frequency.xlsx"
+print(pd.read_excel(x)[["Modified%", "Reads_aligned"]].to_string(index=False))
+PY
+```
+
+真实数据跑完后的验收：`summary.tsv` 每行 `succeeded`；`crispressobatchs_run.json`
+里没有 `failed`/`missing`；`Reads_aligned` 不为 0；pools 的 `fq_is_exists.txt` 里
+`No` 的孔位能解释。
+
+执行约束（防止把错误数据当结果）：
+
+- 缺 `batch_amp` / `batch_arrays` / FASTQ 目录，或路径不可访问 → 停下来问，不要猜路径，不要编造扩增子或 guide 序列。
+- `guide(s) not found in amplicon_seq` 是硬信号：序列写错或版本不符，问清楚再跑。
+- 同一报错连续出现两次 → 停下报告，不要反复换参数硬试。
+- 不要 `sudo`、不要改用户已有的 conda 环境、不要往仓库提交结果目录或演示数据。
+- 交付时给出三条路径：`summary.tsv`、`crispressobatchs_run.json`、
+  `CRISPRessoBatch_on_batch/CRISPRessoBatch_quantification_of_editing_frequency.xlsx`。
 
 ## 许可
 

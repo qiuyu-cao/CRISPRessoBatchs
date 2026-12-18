@@ -29,7 +29,9 @@ First public release of the curated v2 project (GitHub-ready).
 - Plate-table headers accept both `1..12` and Excel-style `A1..F12`.
 - `tests/` (stdlib `unittest`, no extra dependency), `examples/make_demo_data.py`
   for a self-contained end-to-end demo, and a GitHub Actions matrix.
-- `AGENT.md`: an agent-oriented install/configure/run runbook for macOS and WSL.
+- README covers troubleshooting, macOS/WSL differences and a machine-checkable
+  acceptance block, so humans and AI agents work from a single document (no
+  duplicated agent runbook).
 
 ### Fixed
 

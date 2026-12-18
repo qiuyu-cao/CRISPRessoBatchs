@@ -133,7 +133,7 @@ def run_checks(out_dir: Optional[str | Path] = None) -> List[Check]:
                 "CRISPRessoBatch",
                 False,
                 "not on PATH",
-                "conda activate crispresso2_env (see AGENT.md) or add CRISPResso2 to PATH",
+                "conda activate crispresso2_env (see README install section) or add CRISPResso2 to PATH",
             )
         )
     elif version_text is None:
