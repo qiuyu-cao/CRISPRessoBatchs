@@ -82,7 +82,7 @@ batch_arrays ──► pools(按靶点 stage) ──┘
   命令构建（含 suppress 标志、多 guide、exclude 默认值）、窗口裁剪与替换统计、dry-run 全链路、
   summary/manifest 产物、CLI 参数与退出码。
 - 不做真实 CRISPResso2 的 CI 测试（装 bioconda 太重）；端到端由 `examples/make_demo_data.py`
-  加 README「给 AI agent 的验收块」覆盖。
+  加 README「快速开始」里列出的三条验收判据覆盖。
 
 ## 刻意不做的事
 

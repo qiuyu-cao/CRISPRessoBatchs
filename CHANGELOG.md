@@ -29,9 +29,9 @@ First public release of the curated v2 project (GitHub-ready).
 - Plate-table headers accept both `1..12` and Excel-style `A1..F12`.
 - `tests/` (stdlib `unittest`, no extra dependency), `examples/make_demo_data.py`
   for a self-contained end-to-end demo, and a GitHub Actions matrix.
-- README covers troubleshooting, macOS/WSL differences and a machine-checkable
-  acceptance block, so humans and AI agents work from a single document (no
-  duplicated agent runbook).
+- README rewritten with a standard structure (features, requirements,
+  installation, quick start, usage, inputs, outputs, troubleshooting,
+  development); the legacy-script mapping table was dropped.
 
 ### Fixed
 
