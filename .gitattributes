@@ -1,0 +1,4 @@
+# Keep line endings LF everywhere: batch_arrays.txt must be LF even on WSL/Windows.
+* text=auto eol=lf
+*.gz binary
+*.xlsx binary

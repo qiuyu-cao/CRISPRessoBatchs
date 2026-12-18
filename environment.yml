@@ -1,0 +1,19 @@
+# Conda environment for CRISPRessoBatchs
+#
+# CRISPResso2 is distributed through bioconda (not PyPI), so the environment is
+# created first and the local package installed afterwards:
+#
+#   conda env create -f environment.yml
+#   conda activate crispresso2_env
+#   pip install -e .
+#
+# Validated with crispresso2 2.3.3 / Python 3.11 on macOS arm64 and WSL2 x86_64.
+name: crispresso2_env
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - crispresso2=2.3.3
+  - pandas>=1.5
+  - openpyxl>=3.0

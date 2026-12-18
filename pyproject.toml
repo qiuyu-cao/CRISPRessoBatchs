@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crispressobatchs"
+dynamic = ["version"]
+description = "CRISPResso2 batch workflows for amplicon NGS: 96-well plates, cloned amplicons, ACtN statistics"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "caoqiuyu" }]
+keywords = ["CRISPResso2", "CRISPR", "amplicon", "NGS", "batch", "base editing"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+  "Intended Audience :: Science/Research",
+]
+dependencies = [
+  "pandas>=1.5",
+  "openpyxl>=3.0",
+]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.5"]
+
+[project.scripts]
+crispressobatchs = "crispresso_batchs.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/<your-account>/CRISPRessoBatchs"
+Issues = "https://github.com/<your-account>/CRISPRessoBatchs/issues"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+version = { attr = "crispresso_batchs._version.__version__" }
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+extend-exclude = ["examples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+ignore = ["E501"]
