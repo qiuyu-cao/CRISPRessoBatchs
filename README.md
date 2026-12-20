@@ -190,7 +190,7 @@ ruff check .                                 # 静态检查
 
 `ruff` 属于 `dev` 可选依赖。用户执行 `pip install -e ".[dev]"` 后可以运行静态检查。
 
-`src/crispresso_batchs/` 存放包本体，包含 `cli`、`workflows`、`organize`、`crispresso`、`pools`、`baseconvert`、`table`、`types`、`utils`、`doctor` 等模块。`tests/` 存放单元测试，`examples/` 存放合成数据脚本，`docs/design.md` 记录模块划分与设计取舍，`CHANGELOG.md` 记录版本历史。GitHub Actions 在 Ubuntu 与 macOS 上以 Python 3.9、3.11、3.12 运行单元测试。
+`src/crispresso_batchs/` 存放包本体，包含 `cli`、`workflows`、`organize`、`crispresso`、`pools`、`baseconvert`、`table`、`types`、`utils`、`doctor` 等模块。`tests/` 存放单元测试，`examples/` 存放合成数据脚本，`docs/design.md` 记录模块划分与设计取舍，`CHANGELOG.md` 记录版本历史。GitHub Actions 在 Ubuntu 24.04 与 macOS 上以 Python 3.9、3.11、3.12 运行单元测试。
 
 ## 许可
 
