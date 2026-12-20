@@ -16,7 +16,7 @@ CRISPRessoBatchs 是 CRISPResso2 的批量封装工具。该工具一次分析�
 
 - 工具要求 Python 3.9 或更高版本。
 - 工具调用 CRISPResso2 2.3.x。CRISPResso2 只在 bioconda 发布，PyPI 上没有该软件。
-- 工具在 macOS（Intel 与 Apple Silicon）与 WSL2 上验证可用。Windows 原生 Python 不支持。
+- 工具在 macOS（Apple Silicon）与 WSL2 上验证可用。Windows 原生 Python 不支持。
 - WSL 的 `/mnt` 通常拒绝符号链接。工具遇到符号链接失败后改为复制 FASTQ。
 
 ## 安装
@@ -24,7 +24,7 @@ CRISPRessoBatchs 是 CRISPResso2 的批量封装工具。该工具一次分析�
 以下命令创建 conda 环境 `crispresso2_env`、安装本项目，并执行环境自检。
 
 ```bash
-git clone https://github.com/<your-account>/CRISPRessoBatchs.git
+git clone https://github.com/qiuyu-cao/CRISPRessoBatchs.git
 cd CRISPRessoBatchs
 conda env create -f environment.yml
 conda activate crispresso2_env
@@ -32,7 +32,7 @@ pip install -e .
 crispressobatchs doctor        # 必需项应全部 OK
 ```
 
-机器上已有 CRISPResso2 2.3.x 环境时，用户执行以下两条命令即可。
+机器上已有 CRISPResso2 2.3.x 环境时，用户执行以下三条命令即可。
 
 ```bash
 conda activate <你的环境>
@@ -42,7 +42,7 @@ crispressobatchs doctor
 
 ## 快速开始
 
-仓库不含测序数据。`examples/make_demo_data.py` 生成一份合成数据，编辑率约 50%，用于验证安装。以下两条命令分别运行 `batch` 与 `pools` 工作流。
+仓库不含测序数据。`examples/make_demo_data.py` 生成一份合成数据，编辑率约 50%，用于验证安装。以下三条命令生成合成数据，并分别运行 `batch` 与 `pools` 工作流。
 
 ```bash
 python examples/make_demo_data.py
@@ -105,13 +105,14 @@ crispressobatchs baseconvert --batch-amp batch_amp.xlsx --batch-results-dir resu
 | `--force` | 重跑已完成的靶点 |
 | `--copy-fastq` | 复制而非符号链接 FASTQ（WSL/SMB 下用） |
 
-工具用三个退出码表示运行结果。
+工具用以下退出码表示运行结果。
 
 | 退出码 | 含义 |
 |--------|------|
 | `0` | 全部靶点成功 |
 | `1` | 部分靶点失败，结果目录仍可复查 |
 | `2` | 参数、输入或环境错误 |
+| `130` | 用户中断 |
 
 ## 输入格式
 
@@ -180,12 +181,14 @@ results/
 
 ## 开发
 
-项目包含 70 个单元测试，全部使用标准库 `unittest`。用户执行以下两条命令复现 CI 检查。
+项目包含 70 个单元测试，全部使用标准库 `unittest`。用户执行以下两条命令执行本地检查。
 
 ```bash
 python -m unittest discover -s tests -t .   # 单元测试
 ruff check .                                 # 静态检查
 ```
+
+`ruff` 属于 `dev` 可选依赖。用户执行 `pip install -e ".[dev]"` 后可以运行静态检查。
 
 `src/crispresso_batchs/` 存放包本体，包含 `cli`、`workflows`、`organize`、`crispresso`、`pools`、`baseconvert`、`table`、`types`、`utils`、`doctor` 等模块。`tests/` 存放单元测试，`examples/` 存放合成数据脚本，`docs/design.md` 记录模块划分与设计取舍，`CHANGELOG.md` 记录版本历史。GitHub Actions 在 Ubuntu 与 macOS 上以 Python 3.9、3.11、3.12 运行单元测试。
 
