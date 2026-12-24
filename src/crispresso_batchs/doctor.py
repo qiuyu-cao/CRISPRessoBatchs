@@ -74,9 +74,9 @@ def _version_tuple(text: str) -> Tuple[int, ...]:
 def _matplotlib_cache_writable() -> Tuple[bool, str]:
     """Check that the Matplotlib cache directory can be written.
 
-    CRISPResso2 imports Matplotlib even when plots are suppressed; a read-only
-    home (containers, some mounted homes) makes every subprocess rebuild the font
-    cache, which is slow and noisy.
+    CRISPResso2 imports Matplotlib for plotting; a read-only home (containers,
+    some mounted homes) makes every subprocess rebuild the font cache, which is
+    slow and noisy.
     """
     configured = os.environ.get("MPLCONFIGDIR")
     cache_dir = Path(configured).expanduser() if configured else Path.home() / ".matplotlib"

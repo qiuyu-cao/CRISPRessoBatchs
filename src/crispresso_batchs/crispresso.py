@@ -1,9 +1,8 @@
 """Build and run the CRISPRessoBatch command, then export the usual tables.
 
-Plot generation is deliberately disabled (``--suppress_plots`` and
-``--suppress_batch_summary_plots``): the toolkit produces tables only, so a run
-does not need a plotting stack and result directories stay small. The batch HTML
-report is still written by CRISPResso2 because it is a text report, not an image.
+CRISPResso2's default plot generation is left enabled; the command does not pass
+``--suppress_plots`` or ``--suppress_batch_summary_plots``. The batch HTML report
+is also written by CRISPResso2.
 """
 
 from __future__ import annotations
@@ -20,9 +19,6 @@ import pandas as pd
 from .types import BatchAmpRecord, CrispressoRunOptions
 
 logger = logging.getLogger(__name__)
-
-# CRISPResso2 flags that suppress PNG/PDF production for the whole batch.
-SUPPRESS_PLOT_ARGS = ("--suppress_plots", "--suppress_batch_summary_plots")
 
 # Files CRISPRessoBatch writes its own stdout into (kept next to the results).
 STDOUT_LOG_NAME = "CRISPRessoBatch.stdout.log"
@@ -81,7 +77,6 @@ def build_command(
         exclude_bp_left,
         "--exclude_bp_from_right",
         exclude_bp_right,
-        *SUPPRESS_PLOT_ARGS,
     ]
 
     if guides:

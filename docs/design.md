@@ -15,7 +15,7 @@ src/crispresso_batchs/
   utils.py       文件名清洗、guide 解析、反向互补、平台探测、git commit
   table.py       batch_amp 读取与规范化、guide 存在性预检
   organize.py    FASTQ 落盘与 batch.txt 生成（paired / single / concat）
-  crispresso.py  命令构建、执行、报告转换（无绘图）
+  crispresso.py  命令构建、执行、报告转换（保留 CRISPResso2 绘图）
   workflows.py   靶点解析、并发执行、summary.tsv 与运行清单
   pools.py       孔板排版解析、按靶点 stage FASTQ
   baseconvert.py ACtN 统计
@@ -32,19 +32,12 @@ batch_arrays ──► pools(按靶点 stage) ──┘
 旧脚本的四个变体（paired / single / concat / no_sgRNA）差异只在 FASTQ 准备方式，
 现已收敛为 `organize.py` 的一种模式；`no_sgRNA` 等价于表里不给 guide，不再单独存在。
 
-## 为什么去掉绘图
+## 绘图
 
-两条原因：
-
-1. matplotlib 在无图形界面的服务器、只读家目录、WSL 上经常出问题（缓存目录不可写、
-   字体缓存重建），而绘图不是分析必需品。
-2. 逐样本热图会随样本数线性增长，占满结果目录；表格本身已经足够复查。
-
-因此本项目删除 `plotting.py` 与 matplotlib 依赖，并给 CRISPRessoBatch 传
-`--suppress_plots --suppress_batch_summary_plots`，一次运行不产生任何 PNG/PDF。
-`--plot_window_size` 随之删除（它只影响图）。CRISPResso2 的 HTML 报告保留，因为它是文本报告。
-
-如以后确实需要图，正确做法是另建一个可选包读取结果 xlsx 绘图，而不是把绘图塞回主流程。
+CRISPResso2 默认生成 `Nucleotide_percentage_quilt.png` / `.pdf` 等图。本工具不传
+`--suppress_plots` 与 `--suppress_batch_summary_plots`，因此每次运行保留这些图。
+绘图由 CRISPResso2 环境中的 matplotlib 完成，本工具自身不导入 matplotlib。
+`--plot_window_size` 仍不在本工具的参数中提供，图参数使用 CRISPResso2 的默认值。
 
 ## 版本管理与可追溯性
 
@@ -79,7 +72,7 @@ batch_arrays ──► pools(按靶点 stage) ──┘
 
 - 全部用标准库 `unittest`，不引入 pytest，降低使用者门槛；CI 与本地命令一致。
 - 覆盖：guide 解析（多分隔符/去重/反链）、表读取与列校验、三种 FASTQ 模式与样本命名、
-  命令构建（含 suppress 标志、多 guide、exclude 默认值）、窗口裁剪与替换统计、dry-run 全链路、
+  命令构建（不传 suppress 标志、多 guide、exclude 默认值）、窗口裁剪与替换统计、dry-run 全链路、
   summary/manifest 产物、CLI 参数与退出码。
 - 不做真实 CRISPResso2 的 CI 测试（装 bioconda 太重）；端到端由 `examples/make_demo_data.py`
   加 README「快速开始」里列出的三条验收判据覆盖。
@@ -87,6 +80,6 @@ batch_arrays ──► pools(按靶点 stage) ──┘
 ## 刻意不做的事
 
 - 不做 guide 设计、不推断 guide、不补全扩增子序列。
-- 不做统计检验或作图。
+- 不做统计检验或自定义作图；图由 CRISPResso2 生成。
 - 不改 CRISPResso2 的输出结构（只做转表）。
 - 不自动清理结果目录（保留策略交给用户/agent）。

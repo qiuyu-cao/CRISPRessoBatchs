@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from crispresso_batchs.crispresso import SUPPRESS_PLOT_ARGS, build_command, format_command
+from crispresso_batchs.crispresso import build_command, format_command
 from crispresso_batchs.types import BatchAmpRecord, CrispressoRunOptions
 
 AMPLICON = "ACGTACGTACGTGCTAGCTAGGTGACCTGATCGTAGCTAGCATCGATCGTAGCTAGCTGATCGATCG"
@@ -17,11 +17,11 @@ def _command(record: BatchAmpRecord, options: CrispressoRunOptions, paired: bool
 
 
 class TestBuildCommand(unittest.TestCase):
-    def test_plots_are_suppressed(self):
+    def test_plots_are_not_suppressed(self):
         cmd = _command(BatchAmpRecord(name="T1", amplicon_seq=AMPLICON, sgRNA=GUIDE),
                        CrispressoRunOptions())
-        for flag in SUPPRESS_PLOT_ARGS:
-            self.assertIn(flag, cmd)
+        self.assertNotIn("--suppress_plots", cmd)
+        self.assertNotIn("--suppress_batch_summary_plots", cmd)
         self.assertFalse(any("plot_window_size" in part for part in cmd))
 
     def test_single_guide_window_parameters(self):

@@ -105,7 +105,8 @@ class TestDryRun(unittest.TestCase):
             self.assertEqual(succeeded, ["DEMO"])
             self.assertEqual(failed, [])
             self.assertIn("CRISPRessoBatch", printed)
-            self.assertIn("--suppress_plots", printed)
+            self.assertNotIn("--suppress_plots", printed)
+            self.assertNotIn("--suppress_batch_summary_plots", printed)
             self.assertFalse(out_dir.exists())
 
     def test_missing_target_reported(self):

@@ -7,7 +7,7 @@ CRISPRessoBatchs 是 CRISPResso2 的批量封装工具。该工具一次分析�
 - `pools` 子命令读取 96 孔板排版表，按单元格中的「样本|靶点」把 FASTQ 分拣到各靶点目录。
 - 一条扩增子可以携带多个 guide RNA（sgRNA）。CRISPResso2 为每个 sgRNA 建立独立的定量窗口。
 - `batch` 子命令接受三种 FASTQ 布局：`paired`、`single`、`concat`。
-- 工具的输出只有表格。调用 CRISPResso2 时，工具关闭绘图。项目不依赖 matplotlib。
+- 工具调用 CRISPResso2 时保留其绘图输出（如 `Nucleotide_percentage_quilt.png`）。工具本身不导入 matplotlib。
 - 每次运行写出 `summary.tsv`，记录逐靶点状态、退出码与耗时。
 - 每次运行写出 `crispressobatchs_run.json`，记录工具版本、git commit、命令行、平台与逐靶点状态。
 - 重跑时工具跳过已完成的靶点。用户加 `--force` 后，工具重跑全部靶点。
@@ -56,7 +56,7 @@ crispressobatchs pools --batch-arrays examples/demo/pools/batch_arrays_demo.txt 
 
 - 两条命令都以 `Succeeded: 2, Failed: 0` 结束。
 - `summary.tsv` 的每行状态为 `succeeded`。
-- 输出目录不含 `*.png` 文件。
+- 输出目录包含 `Nucleotide_percentage_quilt.png`。
 
 用户执行 `python examples/make_demo_data.py --clean` 可删除合成数据。
 
@@ -159,7 +159,7 @@ results/
     ├── batch.txt                   # 喂给 CRISPRessoBatch 的样本表
     ├── CRISPRessoBatch.command.txt # 实际执行的完整命令
     ├── CRISPRessoBatch.stdout.log  # CRISPResso2 原始输出
-    ├── CRISPRessoBatch_on_batch/   # 编辑率、映射统计、核苷酸比例等 txt/xlsx
+    ├── CRISPRessoBatch_on_batch/   # 编辑率、映射统计、核苷酸比例等 txt/xlsx 与 CRISPResso2 图
     ├── Quantification_window_nucleotide_percentage_aggregated.xlsx
     ├── Nucleotide_percentage_summary_aggregated.xlsx
     └── ACtN_stat.xlsx              # 仅 baseconvert 后产生
@@ -177,7 +177,7 @@ results/
 | `no FASTQ matched under <dir>` | batch 要 `<fq-dir>/<靶点名>/*R1.fq.gz`；pools 要 `<目录名>-R<行>-F<列>.R1.fq.gz` |
 | `missing FASTQ for plate ... well ...` | 板号/孔号与文件名不符，对照 `fq_is_exists.txt` 检查 |
 | `Matplotlib ... cache` 警告 | 家目录只读，`export MPLCONFIGDIR=$HOME/.cache/matplotlib`；不影响正确性 |
-| 输出里出现 `*.png` | 装的是 2.0.x 或改回了绘图，确认 `crispressobatchs --version` 为 2.1.0 |
+| 输出里没有 `*.png` | 检查 `CRISPRessoBatch.command.txt` 中没有 `--suppress_plots`；查看 `CRISPRessoBatch.stdout.log` 中的 matplotlib 报错 |
 
 ## 开发
 
